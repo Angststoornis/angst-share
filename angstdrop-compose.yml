@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   file-sharing:
     image: php:8.3.37-apache-bookworm
@@ -10,7 +8,8 @@ services:
       # dan is de onversleutelde poort alleen nog lokaal bereikbaar.
       - "${ANGSTDROP_LUISTER:-0.0.0.0}:8088:80"
     volumes:
-      - /root/Docker/file-sharing/:/var/www/html
+      # De map met index.php, src/ en config.php; hier komen ook je uploads
+      - ${ANGSTDROP_MAP:-/root/Docker/file-sharing}:/var/www/html
     environment:
       PROXY_IP: "172.16.0.0/12"
       # 64 tekens uit: openssl rand -hex 32. Zet de waarde bij de stack, niet in dit bestand.
@@ -18,7 +17,7 @@ services:
       # Optioneel: alleen van dit adres of bereik het bezoekers-IP van Cloudflare geloven.
       # Leeg laten als je niet zeker weet vanaf welk adres cloudflared verbindt.
       ANGSTDROP_PROXY: "${ANGSTDROP_PROXY:-}"
-      # Korte namen per album: img.istkoud.nl/zomer in plaats van /?a3f9...
+      # Korte namen per album: deel.example.com/zomer in plaats van /?a3f9...
       ANGSTDROP_SCHONE_LINKS: "1"
     command:
       - sh

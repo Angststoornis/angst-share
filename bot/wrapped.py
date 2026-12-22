@@ -7,6 +7,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, tzinfo
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import aiohttp
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -394,7 +395,7 @@ def _uploads(s: dict, dagen: int) -> Image.Image:
     return laag.crop((0, 0, BREEDTE, y + 30))
 
 
-def _voet(opmerkingen: list[str], gemaakt: datetime) -> Image.Image:
+def _voet(opmerkingen: list[str], gemaakt: datetime, adres: str = "") -> Image.Image:
     hoogte = 140 + 40 * len(opmerkingen)
     laag = Image.new("RGBA", (BREEDTE, hoogte), (0, 0, 0, 0))
     d = ImageDraw.Draw(laag)
@@ -404,13 +405,14 @@ def _voet(opmerkingen: list[str], gemaakt: datetime) -> Image.Image:
         d.text((RAND, y), inkorten(d, o, lettertype("r", 24), BREEDTE - 2 * RAND), font=lettertype("r", 24), fill=GEDEMPT)
         y += 40
     f = lettertype("s", 22)
-    label(d, RAND, y + 14, "angstdrop · img.istkoud.nl", f, GEDEMPT, 4)
+    label(d, RAND, y + 14, "angstdrop · " + adres if 0 < len(adres) <= 32 else "angstdrop", f, GEDEMPT, 4)
     label(d, BREEDTE - RAND, y + 14, f"{gemaakt.day} {MAANDEN_KORT[gemaakt.month - 1]} {gemaakt.year}", f, GEDEMPT, 4, rechts=True)
     return laag
 
 
 def teken_kaart(*, muziek: dict | None, vorige_aantal: int | None, server: dict | None, dagen: int, van: datetime, tot: datetime,
-                cover: bytes | None = None, titels: list[str] | None = None, opmerkingen: list[str] | None = None) -> bytes:
+                cover: bytes | None = None, titels: list[str] | None = None, opmerkingen: list[str] | None = None,
+                adres: str = "") -> bytes:
     """Tekent de kaart en geeft PNG-bytes terug. Minstens één van 'muziek' en 'server' is nodig."""
     if muziek is None and server is None:
         raise ValueError("Er zijn geen cijfers om te tekenen.")
@@ -423,7 +425,7 @@ def teken_kaart(*, muziek: dict | None, vorige_aantal: int | None, server: dict 
     if server is not None and not server.get("volledig"):
         sinds = (server.get("sinds") or "")[:10]
         notities.append(f"Uploads tellen pas vanaf {sinds}; eerder is niet bekend." if sinds else "Uploads tellen pas sinds kort.")
-    delen.append(_voet(notities, tot))
+    delen.append(_voet(notities, tot, adres))
     tussen = 64
     totaal = sum(x.height for x in delen) + tussen * max(0, len(delen) - 2) + 50 + 40
     kaart = Image.new("RGBA", (BREEDTE, totaal), ACHTERGROND + (255,))
@@ -484,7 +486,6 @@ class Resultaat:
 
 async def haal_cover(url: str, hosts: tuple[str, ...] = COVER_HOSTS) -> bytes | None:
     """De hoes ophalen; alleen https en alleen van Last.fm, zodat een vreemd adres nooit door de bot wordt bezocht."""
-    from urllib.parse import urlsplit
     delen = urlsplit(url or "")
     host = (delen.hostname or "").lower()
     if delen.scheme != "https" or not any(host == h or host.endswith("." + h) for h in hosts):
@@ -544,7 +545,7 @@ async def maak_wrapped(api, lastfm, dagen: int, tz: tzinfo, nu: datetime | None 
     cover = await haal_cover(muziek["cover"], cover_hosts) if muziek and muziek["cover"] else None
     titels = bepaal_titels(muziek, server)
     png = teken_kaart(muziek=muziek, vorige_aantal=vorige, server=server, dagen=dagen, van=datetime.fromtimestamp(van, tz), tot=datetime.fromtimestamp(tot, tz),
-                      cover=cover, titels=titels, opmerkingen=opmerkingen)
+                      cover=cover, titels=titels, opmerkingen=opmerkingen, adres=urlsplit(getattr(api, "basis", "")).hostname or "")
     tekst = samenvatting(muziek, server, vorige, dagen)
     if opmerkingen:
         tekst += "\n" + "\n".join("-# ⚠️ " + o for o in opmerkingen)

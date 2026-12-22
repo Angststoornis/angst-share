@@ -4,7 +4,7 @@
 
 // Zet je wachtwoord in config.php, dan blijft het staan bij updates: <?php return 'jouwwachtwoord';
 const WACHTWOORD_HIER = 'verander-mij';   // Of pas het hier aan (minimaal 8 tekens)
-const BASIS_URL  = 'https://img.istkoud.nl'; // Een domein op de pagina zelf gaat voor
+const BASIS_URL  = ''; // Leeg = het domein waarop je de app opent. Bijvoorbeeld 'https://deel.example.com'; een domein bij Instellingen gaat voor
 
 // ---------- Vanaf hier hoef je niets aan te passen ----------
 const APPMAP = __DIR__;

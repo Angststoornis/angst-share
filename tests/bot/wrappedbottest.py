@@ -200,6 +200,7 @@ async def test():
         a = dict(muziek=lf.luistercijfers(sc, VAN, TOT, TZ, 300), vorige_aantal=260, server=server_cijfers(), dagen=7, van=NU - timedelta(days=7), tot=NU)
         a.update(kw); png = w.teken_kaart(**a); im = Image.open(io.BytesIO(png)); im.load(); return png, im
     png, im = teken()
+    ok("Adres onderaan de kaart is instelbaar en een te lang adres breekt niets", teken(adres="deel.example.com")[0] != png and teken(adres="x" * 80)[0] == png)
     ok("Kaart met alles: geldige PNG van 1080 breed", png.startswith(GELUKT_TEKEN) and im.size[0] == 1080 and 1500 < im.size[1] < 3600)
     _, im2 = teken(server=None); _, im3 = teken(muziek=None, vorige_aantal=None)
     ok("Kaart met alleen muziek en alleen uploads zijn korter", im2.size[1] < im.size[1] and im3.size[1] < im.size[1])
