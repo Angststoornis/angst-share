@@ -1,0 +1,134 @@
+ANGSTDROP DISCORD-BOT
+=====================
+Een bot die AngstDrop in Discord brengt, met alle functies van de API.
+Alle instellingen staan in config.env. Er is geen Docker of stack nodig.
+
+COMMANDO'S
+  /upload     Bestand uploaden. Opties: dagen (verloop), wachtwoord, max_opens, album (keuzelijst)
+  /verkort    Korte link maken. Opties: naam, dagen, wachtwoord, max_opens
+  /album      Nieuw album maken
+  /info       Gegevens van een link, bestand of album (code, korte naam of hele link)
+  /lijst      Laatste items; filter op soort en aantal
+  /verwijder  Een upload van de bot zelf verwijderen, met bevestigingsknoppen
+  /wrapped    Je week in cijfers als kaart: muziek van Last.fm en wat je op AngstDrop hebt geüpload
+  /status     Controleren of de verbinding en de rechten kloppen
+  Rechtsklik op een bericht > Apps > "Naar AngstDrop": zet alle bijlagen (max. 10) erin.
+  Uploads met een wachtwoord worden alleen aan jou getoond.
+
+INSTALLEREN
+1. Discord Developer Portal (discord.com/developers/applications)
+   - New Application, naam: AngstDrop. Upload avatar/angstdrop-avatar-donker.png als app-icoon.
+   - Tab Bot: zet ook daar de avatar, klik Reset Token en bewaar het token. Zet "Public Bot" uit.
+     Je hebt geen "Privileged Gateway Intents" nodig.
+   - OAuth2 > URL Generator: kies de scopes "bot" en "applications.commands"; geen rechten nodig.
+     Open de link en voeg de bot toe aan je server.
+2. AngstDrop: Instellingen > API voor bots. Naam "AngstDrop bot", vink de rechten aan die je wilt
+   (uploaden, lezen, verwijderen) en kopieer de sleutel. Je ziet hem één keer.
+3. Zet de map bot/ op de computer of server waar de bot moet draaien.
+4. Kopieer in die map config.voorbeeld.env naar config.env en vul in:
+     DISCORD_TOKEN          het token uit stap 1
+     ANGSTDROP_KEY          de sleutel uit stap 2 (begint met adk_)
+     ANGSTDROP_URL          https://img.istkoud.nl
+     TOEGESTANE_GEBRUIKERS  jouw Discord-ID
+   Je ID vind je met Instellingen > Geavanceerd > Ontwikkelaarsmodus, daarna rechtsklik op jezelf >
+   Gebruikers-ID kopiëren. Schrijf gewoon NAAM=waarde, zonder ${...} of spaties eromheen.
+5. Starten:
+     Linux of Mac:   sh start.sh
+     Windows:        dubbelklik op start.bat
+   De eerste keer maakt het script een eigen Python-omgeving (.venv) en installeert het de
+   pakketten uit requirements.txt. Python 3.11 of nieuwer is nodig.
+   Liever zelf doen?  pip install -r requirements.txt  en dan  python3 angstdrop_bot.py
+6. Typ /status in Discord. Daar zie je of de verbinding en de rechten kloppen.
+   Nieuwe commando's kunnen een paar minuten duren voor ze verschijnen.
+
+ALTIJD AAN OP EEN LINUX-SERVER (OPTIONEEL)
+  Zet de map bijvoorbeeld op /opt/angstdrop-bot, pas het bestand angstdrop-bot.service aan
+  en volg de stappen bovenin dat bestand. Dan start de bot vanzelf na een herstart.
+  Snel alternatief:  nohup sh start.sh > bot.log 2>&1 &
+
+WRAPPED (JE WEEK IN CIJFERS)
+  /wrapped maakt een kaart (afbeelding) met:
+    - Muziek: aantal nummers, nummer van de week, top artiesten en luisteren per dag (uit Last.fm)
+    - Uploads: hoeveel afbeeldingen, video's, bestanden enz. je hebt geüpload, de grootte, de kliks en je
+      populairste nieuwe item (uit AngstDrop)
+  Met /wrapped dagen:14 kijk je verder terug (1 tot 30 dagen).
+  Instellen:
+    1. AngstDrop op de server moet de nieuwste versie zijn (index.php EN de hele map src/). De sleutel van de bot
+       heeft het recht 'lezen' nodig, dat heeft hij als je hem met alle rechten hebt gemaakt.
+    2. Last.fm (voor de muziek): maak een gratis API-sleutel op last.fm/api/account/create en zet LASTFM_KEY en
+       LASTFM_GEBRUIKER in config.env. Koppel Spotify aan Last.fm (Spotify-app > Instellingen > Apps), zodat je
+       nummers worden meegeteld. Zet bij Last.fm onder Privacy "Verberg recente luisteractiviteit" uit.
+       Zonder Last.fm toont /wrapped alleen je uploads.
+    3. Elke week vanzelf: zet WRAPPED_KANAAL op het kanaal-ID. De bot plaatst de kaart dan elke zondag om 20:00
+       (WRAPPED_DAG, WRAPPED_UUR en TIJDZONE passen dat aan). De bot heeft in dat kanaal View Channel, Send Messages
+       en Attach Files nodig. Een gemist moment wordt tot 18 uur later nog ingehaald; na een herstart komt er geen
+       dubbele post (de bot onthoudt dit in wrapped-staat.txt naast het script).
+  Goed om te weten:
+    - AngstDrop houdt de aanmaaktijd van uploads pas bij sinds de update. Daarvoor tellen ze niet mee, en de kaart
+      meldt dat onderaan zolang de periode niet volledig is. Verwijderde bestanden tellen niet mee zodra ze uit de
+      prullenbak zijn.
+    - Last.fm geeft je afspeelgeschiedenis, geen luistertijd in minuten (de lengte van nummers is onbetrouwbaar),
+      dus de kaart telt nummers.
+    - Namen met Japanse of Chinese tekens of emoji's krijgen op de kaart een blokje (het lettertype heeft die
+      tekens niet); de tekst onder de afbeelding in Discord is wel compleet.
+    - De titels bovenaan ('Fotograaf', 'Nachtbraker', ...) zijn een speels spelletje met de cijfers, geen analyse.
+    - Lettertype: Inter (open licentie, zie bot/fonts/LICENTIE-Inter.txt).
+    - Getest met nagemaakte Last.fm-antwoorden en een echte AngstDrop-server; niet met je echte Last.fm-account.
+
+BEVEILIGING
+- config.env bevat geheimen. Zet het niet in git of een chat; op Linux: chmod 600 config.env
+  (de bot waarschuwt als het bestand voor anderen leesbaar is).
+- Alleen mensen in TOEGESTANE_GEBRUIKERS of TOEGESTANE_ROLLEN mogen de bot gebruiken. Laat je
+  beide leeg, dan mag alleen de eigenaar van de bot. Wie de bot mag gebruiken, kan op jouw
+  server uploaden, dus kies zorgvuldig.
+- /verwijder werkt alleen voor wat deze sleutel zelf heeft gemaakt.
+- De Last.fm-sleutel staat alleen in config.env; de bot haalt hoezen alleen op van Last.fm zelf (https).
+- Sleutel of token gelekt? Trek de sleutel in bij Instellingen > API voor bots en maak een nieuwe.
+  Het token van Discord reset je in de Developer Portal.
+
+EXTRA
+- Een ander configuratiebestand gebruiken: zet de omgevingsvariabele ANGSTDROP_CONFIG op het pad.
+- Waarden in config.env gaan voor op losse omgevingsvariabelen; wat ontbreekt wordt daar gezocht.
+- Bijlagen groter dan MAX_UPLOAD_MB worden geweigerd (standaard 100 MB, de limiet van Cloudflare).
+
+TESTEN
+  python3 tests/configtest.py bot
+  python3 tests/bottest.py <pad naar index.php> bot
+  De tests draaien op een kopie van AngstDrop in een tijdelijke map en sturen niets naar Discord.
+  Nodig: php, python3, requests en discord.py.
+
+/MUZIEK (SPOTIFY-STATUS)
+  /muziek zet het nummer dat je nu op Spotify luistert als muziekpagina op AngstDrop.
+    /muziek                        muziekpagina van dit nummer
+    /muziek album:<keuze>          nummer toevoegen aan een bestaand muziekalbum
+    /muziek nieuw_album:<naam>     nieuw muziekalbum maken met dit nummer erin
+  De bot leest alleen jouw eigen status, en alleen als je dit commando gebruikt.
+  Aanzetten:
+    1. Developer Portal > je app > Bot > Privileged Gateway Intents:
+       zet "Presence Intent" en "Server Members Intent" aan, en sla op.
+    2. Zet in config.env: SPOTIFY_STATUS=ja
+    3. Start de bot opnieuw.
+  Zo werkt het in Discord: Spotify gekoppeld (Instellingen > Verbindingen), "Toon huidige
+  activiteit als statusbericht" aan, status niet op onzichtbaar, en je zit in een server waar de
+  bot ook in zit. Werkt niet in DM's. Lokale bestanden en podcasts hebben geen Spotify-link.
+  Zet je het in config.env aan zonder de schakelaars in de Portal, dan stopt de bot met een
+  melding die dit uitlegt.
+  De AngstDrop-sleutel heeft het recht "uploaden" nodig.
+
+OPSLAAN MET EEN REACTIE
+  Reageer met 💾 op een bericht met bijlagen: de bot zet ze (maximaal 10) op AngstDrop en antwoordt
+  onder het bericht met de korte links. Hetzelfde bericht wordt maar één keer opgeslagen.
+  Alleen gebruikers uit TOEGESTANE_GEBRUIKERS / TOEGESTANE_ROLLEN (of de eigenaar van de bot) kunnen dit
+  in gang zetten; reacties van anderen doen niets.
+  Aanzetten:
+    1. Developer Portal > Bot > Privileged Gateway Intents: zet "Message Content Intent" aan, sla op.
+       (Zonder die schakelaar stuurt Discord de bijlagen niet mee.)
+    2. Geef de bot in de kanalen die je wilt gebruiken de rechten: View Channel, Read Message History en
+       Send Messages. Mag de bot niet schrijven, dan zet hij een ✅ of ❌ als dat wel mag, en anders
+       slaat hij toch op en meldt het alleen in de log.
+    3. Zet in config.env REACTIE_OPSLAG=ja. Optioneel: REACTIE_EMOJI (standaard 💾) en REACTIE_KANALEN
+       (kanaal-ID's; leeg = elk kanaal waar de bot bij kan).
+    4. Start de bot opnieuw.
+  De sleutel heeft het recht "uploaden" nodig. Zet je het aan zonder de Message Content Intent, dan stopt
+  de bot met een melding die uitlegt wat je in de Portal moet aanzetten.
+

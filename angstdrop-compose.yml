@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  file-sharing:
+    image: php:8.3.37-apache-bookworm
+    container_name: file-sharing
+    ports:
+      # Op welk adres de poort luistert. 0.0.0.0 = bereikbaar op je hele netwerk (zoals voorheen).
+      # Draait cloudflared op dezelfde machine (niet in een container)? Zet ANGSTDROP_LUISTER=127.0.0.1,
+      # dan is de onversleutelde poort alleen nog lokaal bereikbaar.
+      - "${ANGSTDROP_LUISTER:-0.0.0.0}:8088:80"
+    volumes:
+      - /root/Docker/file-sharing/:/var/www/html
+    environment:
+      PROXY_IP: "172.16.0.0/12"
+      # 64 tekens uit: openssl rand -hex 32. Zet de waarde bij de stack, niet in dit bestand.
+      ANGSTDROP_SLEUTEL: "${ANGSTDROP_SLEUTEL:-}"
+      # Optioneel: alleen van dit adres of bereik het bezoekers-IP van Cloudflare geloven.
+      # Leeg laten als je niet zeker weet vanaf welk adres cloudflared verbindt.
+      ANGSTDROP_PROXY: "${ANGSTDROP_PROXY:-}"
+      # Korte namen per album: img.istkoud.nl/zomer in plaats van /?a3f9...
+      ANGSTDROP_SCHONE_LINKS: "1"
+    command:
+      - sh
+      - -c
+      - |
+        printf 'upload_max_filesize=100M\npost_max_size=105M\nmax_execution_time=300\ndisplay_errors=Off\ndisplay_startup_errors=Off\nlog_errors=On\nerror_log=/dev/stderr\nexpose_php=Off\nsession.use_strict_mode=1\n' > /usr/local/etc/php/conf.d/uploads.ini
+        printf 'RemoteIPHeader X-Real-IP\nRemoteIPInternalProxy %s\n' "$$PROXY_IP" > /etc/apache2/conf-available/proxy.conf
+        printf 'ServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-available/zz-stil.conf
+        printf 'FallbackResource /index.php\n' > /etc/apache2/conf-available/zz-schoon.conf
+        # Toegangslog zonder querystring: verwijdersleutels en codes uit ?-adressen komen niet in de logs
+        printf '%s\n' 'LogFormat "%v:%p %h %l %u %t \"%m %U %H\" %>s %O \"-\" \"%{User-Agent}i\"" vhost_combined' 'LogFormat "%h %l %u %t \"%m %U %H\" %>s %O \"-\" \"%{User-Agent}i\"" combined' > /etc/apache2/conf-available/aa-log.conf
+        a2enmod remoteip && a2enconf proxy zz-stil zz-schoon aa-log
+        chown -R www-data:www-data /var/www/html
+        # De code (index.php en src/) mag de webserver niet kunnen overschrijven; alleen config.php en je data blijven schrijfbaar
+        chown -R root:root /var/www/html/index.php /var/www/html/src && chmod -R go-w /var/www/html/index.php /var/www/html/src
+        exec apache2-foreground
+    restart: unless-stopped

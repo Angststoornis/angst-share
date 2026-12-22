@@ -1,0 +1,16 @@
+# Geheimen: kopieer de voorbeeldbestanden en vul ze zelf in
+config.php
+config.env
+.env
+
+# Gegevens en uploads van een draaiende AngstDrop
+/file-sharing/*
+!/file-sharing/index.php
+!/file-sharing/config.voorbeeld.php
+!/file-sharing/src/
+
+# Python
+.venv/
+__pycache__/
+wrapped-staat.txt
+*.log
