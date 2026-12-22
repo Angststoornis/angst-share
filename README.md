@@ -88,4 +88,7 @@ een Cloudflare Tunnel. Hoe dat werkt, en hoe je bijwerkt of versleuteling aanzet
 AngstDrop is een hobbyproject voor één beheerder: iedereen met het wachtwoord kan alles beheren. Zet je wachtwoord en
 sleutels alleen in `config.php` en `config.env`. Git negeert die bestanden, dus ze komen niet per ongeluk online.
 
-De bot gebruikt het lettertype [Inter](bot/fonts/LICENTIE-Inter.txt), met een eigen open licentie.
+## Licentie
+
+Je mag AngstDrop vrij gebruiken, aanpassen en delen onder de [MIT-licentie](LICENSE). Het lettertype Inter in de bot heeft een
+[eigen open licentie](bot/fonts/LICENTIE-Inter.txt).
