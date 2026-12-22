@@ -49,6 +49,7 @@ Zie [LEESMIJ-BOT.txt](LEESMIJ-BOT.txt) voor alle stappen en commando's.
 
 Nodig: PHP 8.1 of nieuwer, Python 3.11 of nieuwer, `requests` en de pakketten uit `bot/requirements.txt`
 (`csptest.py` heeft ook `playwright` met Chromium nodig). De tests draaien op een kopie in een tijdelijke map.
+GitHub draait ze ook bij elke pull request en elke wijziging op `main` (`.github/workflows/tests.yml`).
 
 ```bash
 for t in angstdrop-tests/*.py; do python3 "$t" file-sharing/index.php || echo "MISLUKT: $t"; done

@@ -1,0 +1,71 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  webapp:
+    runs-on: ubuntu-24.04 # bevat PHP 8.3, dezelfde versie als in de compose-bestanden
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Pakketten installeren
+        run: |
+          pip install requests==2.34.2 playwright==1.66.1
+          playwright install --with-deps chromium
+      - name: PHP-syntaxis controleren
+        run: |
+          php -v
+          find file-sharing -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Tests van de webapp
+        run: |
+          mislukt=0
+          for t in angstdrop-tests/*.py; do
+            echo "::group::$t"
+            python "$t" file-sharing/index.php && goed=1 || goed=0
+            echo "::endgroup::"
+            if [ "$goed" = 0 ]; then echo "::error::$t is mislukt"; mislukt=1; fi
+          done
+          exit $mislukt
+      - name: Compose-bestanden controleren
+        run: |
+          for f in angstdrop-compose*.yml; do docker compose -f "$f" config --quiet; done
+
+  bot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"] # oudste ondersteunde versie en een recente
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Pakketten installeren
+        run: pip install -r bot/requirements.txt requests==2.34.2
+      - name: Configuratie
+        run: python tests/configtest.py bot
+      - name: Commando's
+        if: ${{ !cancelled() }}
+        run: python tests/bottest.py file-sharing/index.php bot
+      - name: Wrapped
+        if: ${{ !cancelled() }}
+        run: python tests/wrappedbottest.py file-sharing/index.php bot
