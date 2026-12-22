@@ -25,7 +25,7 @@ jobs:
           python-version: "3.13"
       - name: Pakketten installeren
         run: |
-          pip install requests==2.34.2 playwright==1.66.1
+          pip install -r tests/requirements.txt
           playwright install --with-deps chromium
       - name: PHP-syntaxis controleren
         run: |
@@ -34,7 +34,7 @@ jobs:
       - name: Tests van de webapp
         run: |
           mislukt=0
-          for t in angstdrop-tests/*.py; do
+          for t in tests/webapp/*.py; do
             echo "::group::$t"
             python "$t" file-sharing/index.php && goed=1 || goed=0
             echo "::endgroup::"
@@ -60,12 +60,12 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Pakketten installeren
-        run: pip install -r bot/requirements.txt requests==2.34.2
+        run: pip install -r tests/requirements.txt
       - name: Configuratie
-        run: python tests/configtest.py bot
+        run: python tests/bot/configtest.py bot
       - name: Commando's
         if: ${{ !cancelled() }}
-        run: python tests/bottest.py file-sharing/index.php bot
+        run: python tests/bot/bottest.py file-sharing/index.php bot
       - name: Wrapped
         if: ${{ !cancelled() }}
-        run: python tests/wrappedbottest.py file-sharing/index.php bot
+        run: python tests/bot/wrappedbottest.py file-sharing/index.php bot

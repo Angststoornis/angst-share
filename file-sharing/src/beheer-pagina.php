@@ -321,7 +321,7 @@
     <?php foreach ($regels as $regel): ?><p class="grijs" style="margin:0 0 6px;font-size:.8rem;overflow-wrap:anywhere"><?= veilig(str_replace("\t", ' · ', $regel)) ?></p><?php endforeach; ?>
     </details>
     <details class="blok"><summary>Back-up</summary>
-    <p class="grijs">Alle gegevens en bestanden in één zip. Bewaar hem veilig, je API-sleutel staat erin. Versleutelde bestanden blijven versleuteld en de sleutel zit er niet bij.</p>
+    <p class="grijs">Alle gegevens en bestanden in één zip. Bewaar hem veilig: wachtwoordhashes van beveiligde links staan erin. De ShareX-sleutel, webhook en tweestapsverificatie niet. Versleutelde bestanden blijven versleuteld en de sleutel zit er niet bij.</p>
     <form method="post"><?= $token ?><button class="hoofd" name="actie" value="backup">Download back-up</button></form>
     </details>
     <?php $prul = array_reverse($instel['prullenbak'], true); $pdagen = prullenbakDagen($instel); ?>
@@ -348,7 +348,7 @@
       rsort($herstelKopieen);
     ?>
     <details class="blok"><summary>Back-up herstellen</summary>
-    <p class="grijs">Zet de gegevens en bestanden uit een back-up van AngstDrop terug. De huidige gegevens worden eerst bewaard, bestanden die al op de server staan blijven staan. Het wachtwoord, de tweestapsverificatie en de API-sleutels komen uit de back-up, zoals ze toen waren.</p>
+    <p class="grijs">Zet de gegevens en bestanden uit een back-up van AngstDrop terug. De huidige gegevens worden eerst bewaard, bestanden die al op de server staan blijven staan. Je wachtwoord, de tweestapsverificatie, de ShareX-sleutel en de webhook blijven zoals ze nu zijn. De API-sleutels voor bots komen uit de back-up.</p>
     <form method="post" enctype="multipart/form-data"><?= $token ?>
       <label>Zip uploaden<input type="file" name="zip" accept=".zip,application/zip" required></label>
       <label><input type="checkbox" name="bevestig" value="ja" required style="display:inline-block;width:auto;margin:0 8px 0 0;vertical-align:middle"> Ik begrijp dat dit de huidige gegevens vervangt</label>

@@ -13,7 +13,7 @@ Commando's
   Rechtsklik op een bericht > Apps > "Naar AngstDrop" zet alle bijlagen erin.
   Reageer met 💾 op een bericht met bijlagen om ze op te slaan (REACTIE_OPSLAG=ja in config.env).
 
-Instellingen staan in config.env naast dit bestand, zie LEESMIJ-BOT.txt.
+Instellingen staan in config.env naast dit bestand, zie docs/bot.md.
 Starten:  python3 angstdrop_bot.py
 """
 from __future__ import annotations
@@ -525,7 +525,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     pad = config_pad()
     if not pad.is_file():
-        raise SystemExit(f"Geen config.env gevonden op {pad}. Kopieer config.voorbeeld.env naar config.env en vul het in, zie LEESMIJ-BOT.txt.")
+        raise SystemExit(f"Geen config.env gevonden op {pad}. Kopieer config.voorbeeld.env naar config.env en vul het in, zie docs/bot.md.")
     if os.name == "posix" and pad.stat().st_mode & 0o077:
         log.warning("%s is leesbaar voor anderen. Beveilig het met: chmod 600 config.env", pad.name)
     cfg = Instellingen()
