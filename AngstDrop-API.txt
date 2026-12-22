@@ -1,0 +1,62 @@
+ANGSTDROP BOT-API
+=================
+
+Sleutel maken: Instellingen > API voor bots. Je ziet de sleutel maar één keer.
+Intrekken kan altijd; de bot werkt dan direct niet meer.
+
+Rechten per sleutel
+  uploaden     bestanden uploaden, links verkorten, albums maken
+  lezen        lijst en info bekijken
+  verwijderen  alleen wat deze sleutel zelf heeft gemaakt
+
+Elk verzoek
+  Header   Authorization: Bearer adk_...      (of X-Bot-Key: adk_...)
+  Adres    https://img.istkoud.nl/?_api=<actie>
+  Antwoord JSON. Gelukt: {"ok": true, ...}  Mislukt: {"ok": false, "fout": "..."}
+  Limiet   60 verzoeken per minuut per sleutel; 20 foute sleutels per 15 minuten per adres
+
+Acties
+  GET  ?_api=ik         naam en rechten van de sleutel (handig om te testen)
+  POST ?_api=upload     multipart: file (verplicht), verloopt_dagen, album, wachtwoord, max_opens
+                        (wachtwoord: minimaal 8 tekens, anders 400)
+  POST ?_api=verkort    url (verplicht), naam, verloopt_dagen, wachtwoord, max_opens
+                        album (code van een muziekalbum; alleen voor Spotify-links)
+                        (formulier of JSON)
+  POST ?_api=album      naam, muziek (1 = muziekalbum voor Spotify-nummers; antwoord bevat dan muziekalbum:true)
+  GET  ?_api=info&code=<code of korte naam>
+  GET  ?_api=lijst      limiet (max 100), soort (bestand, link, album, map, code, muziek)
+  GET  ?_api=wrapped    dagen (1-30, standaard 7). Weekcijfers voor een samenvatting (recht: lezen)
+  POST ?_api=verwijder  code   (het item gaat naar de prullenbak; het antwoord bevat prullenbak_dagen)
+
+Voorbeelden
+  curl -H "Authorization: Bearer adk_..." -F file=@foto.png \
+       -F verloopt_dagen=7 "https://img.istkoud.nl/?_api=upload"
+
+  curl -H "Authorization: Bearer adk_..." -H "Content-Type: application/json" \
+       -d '{"url":"https://example.com","naam":"voorbeeld"}' \
+       "https://img.istkoud.nl/?_api=verkort"
+
+Antwoord van upload
+  {"ok":true,"code":"...","soort":"bestand","naam":"foto.png","url":"https://img.istkoud.nl/?...",
+   "kliks":0,"verloopt":"","beveiligd":false,"mime":"image/png","grootte":12345,
+   "verwijder_url":"https://img.istkoud.nl/index.php?wis=...&sleutel=..."}
+
+Antwoord van wrapped
+  {"ok":true,"dagen":7,"van":"...","tot":"...","sinds":"...","volledig":true,
+   "uploads":{"totaal":23,"per_soort":{"afbeelding":14,"video":2,"audio":0,"bestand":3,"code":1,"link":2,"album":1,"muziek":0,"map":0},
+              "grootte":157286400,"via_bot":5},
+   "vorige":{...zelfde, voor de periode daarvoor, met "volledig"...},
+   "kliks":{"periode":148,"vorige":120},            (vorige is null bij meer dan 15 dagen)
+   "drukste_dag":{"datum":"2026-12-11","uploads":9},"populairste":{"naam":"...","kliks":37,"code":"...","url":"..."}}
+  Items krijgen sinds de update een aanmaaktijd ("gemaakt" in info en lijst). Wat daarvoor is gemaakt of uit een oude
+  back-up komt, heeft er geen en telt niet mee; "volledig" is false zolang de periode begint voor "sinds".
+
+Statuscodes
+  400 ongeldig verzoek   401 sleutel onbekend of ingetrokken   403 recht ontbreekt
+  404 niet gevonden      405 verkeerde methode                 429 te veel verzoeken
+
+Tips voor Discord-bots
+  - Download de bijlage in je bot en stuur de bytes door als "file". De server haalt zelf nooit
+    adressen op, zodat niemand AngstDrop kan laten rondsnuffelen in je netwerk.
+  - Geef een bot die alleen uploadt nooit het recht "verwijderen".
+  - Een complete bot staat in de map bot/.

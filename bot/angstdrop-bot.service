@@ -1,0 +1,19 @@
+# Optioneel: de bot automatisch laten starten op een Linux-server met systemd.
+# 1. Pas User en de paden aan (bijvoorbeeld /opt/angstdrop-bot).
+# 2. cp angstdrop-bot.service /etc/systemd/system/
+# 3. systemctl daemon-reload && systemctl enable --now angstdrop-bot
+# Logs bekijken: journalctl -u angstdrop-bot -f
+[Unit]
+Description=AngstDrop Discord-bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=angstdrop
+WorkingDirectory=/opt/angstdrop-bot
+ExecStart=/opt/angstdrop-bot/start.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

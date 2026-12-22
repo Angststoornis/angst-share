@@ -1,0 +1,172 @@
+AngstDrop
+
+NIEUWE INSTALLATIE
+1. Voer op je server uit:
+   git clone https://github.com/Angststoornis/angst-share.git /root/angst-share
+   mkdir -p /root/Docker/file-sharing
+   cp -r /root/angst-share/file-sharing/. /root/Docker/file-sharing/
+   cp -n /root/Docker/file-sharing/config.voorbeeld.php /root/Docker/file-sharing/config.php
+2. Zet je wachtwoord in /root/Docker/file-sharing/config.php
+3. Maak in Portainer een stack met de inhoud van /root/angst-share/angstdrop-compose.yml
+4. Cloudflare Tunnel: img.istkoud.nl -> HTTP, IP-van-je-server:8088, Path LEEG
+
+BIJWERKEN (je draait de app al)
+1. Haal de nieuwe versie op en kopieer hem (config.php zit niet in de repo en blijft dus staan):
+   git -C /root/angst-share pull
+   cp -r /root/angst-share/file-sharing/. /root/Docker/file-sharing/
+   Nog geen kloon of geen config.php? Volg dan stap 1 en 2 van NIEUWE INSTALLATIE; je data blijft staan.
+2. Zet de nieuwe inhoud van angstdrop-compose.yml in je Portainer-stack en klik
+   "Update the stack". Alleen herstarten neemt de nieuwe compose niet mee.
+Je links en uploads (gegevens.php en bestanden/) blijven staan.
+
+WAT VERANDERT NA DE BEVEILIGINGSUPDATE
+- Je moet één keer opnieuw inloggen. Daarna staat je wachtwoord gehasht in config.php.
+  Vergeten? Zet er een nieuw leesbaar wachtwoord neer.
+- Bestanden uit verlopen of verwijderde gedeelde mappen zijn niet meer openbaar.
+  Toch delen: Archief > Beheren > Weer openbaar maken.
+- Nieuwe links zijn langer. Bestaande links blijven werken.
+- Tweestapsverificatie staat uit; aanzetten bij Instellingen.
+
+NIEUW: FOTO'S ZONDER LOCATIE
+- Nieuwe JPEG-, PNG- en WebP-uploads verliezen GPS-locatie, cameragegevens en
+  tijdstip. De foto zelf blijft byte voor byte gelijk (geen kwaliteitsverlies).
+- Instellingen > Foto's zonder locatie: uitzetten kan, en je kunt bestaande
+  foto's één keer opschonen (dat kan niet worden teruggedraaid).
+- Foto's draaien blijft kloppen. Video's en HEIC worden niet aangeraakt.
+
+NIEUW: KORTE NAMEN PER ALBUM
+- Archief > Beheren bij een album of gedeelde map: "Eigen korte naam".
+  Dan werkt img.istkoud.nl/zomer-2026 naast de gewone link.
+- Dit werkt alleen met de nieuwe compose (ANGSTDROP_SCHONE_LINKS en
+  FallbackResource): werk de stack bij en start de container opnieuw.
+- Zonder die instelling blijft het /?zomer-2026 en werkt alles zoals eerst.
+
+NA DE INSTALLATIE
+- Instellingen > Domein: controleer dat er https://img.istkoud.nl staat.
+- Download de ShareX-bestanden opnieuw.
+
+NIEUW: API VOOR DISCORD-BOTS
+- Instellingen > API voor bots: maak per bot een eigen sleutel met alleen de rechten
+  die hij nodig heeft (uploaden, lezen, verwijderen). Je ziet de sleutel één keer.
+- Uitleg en voorbeelden: AngstDrop-API.txt. Complete Discord-bot (draait met config.env): map bot/
+- Je ShareX-sleutel blijft apart en werkt zoals eerst.
+- Tests: angstdrop-tests/apitest.py
+
+NIEUW: PRULLENBAK
+- Verwijderen zet een item eerst 7 dagen in de prullenbak (Instellingen > Prullenbak). Terugzetten kan met
+  één klik, de link werkt dan weer. Dit geldt ook voor verwijderen via de bot of de ShareX-verwijderlink.
+- De bewaartijd stel je zelf in (0 tot 90 dagen). 0 = meteen definitief verwijderen, zoals voorheen.
+- Verlopen links en opgebruikte links gaan nog steeds direct definitief weg.
+- Wat in de prullenbak staat telt niet mee voor je opslaglimiet, maar staat wel op de schijf. De
+  prullenbak laat zien hoeveel ruimte dat is. Een code die ondertussen opnieuw is gebruikt, kan niet worden
+  teruggezet totdat je dat andere item verwijdert of hernoemt.
+- De back-up-zip bevat ook wat in de prullenbak staat.
+
+NIEUW: BACK-UP HERSTELLEN
+- Instellingen > Back-up herstellen. Kies een zip die je met "Download back-up" hebt gemaakt.
+- Grote back-ups: zet de zip zelf in de map herstel naast index.php
+  (bijvoorbeeld /root/Docker/file-sharing/herstel/) en kies hem in de lijst. Uploaden via de browser kan
+  alleen tot de uploadgrens van je server (via Cloudflare 100 MB).
+- Alleen echte back-ups: "Download back-up" zet achteraan in de zip een controlelijst
+  (angstdrop-backup.json) met van elk bestand de grootte en een sha256. Bij het herstellen moet die lijst
+  er zijn en precies kloppen met de inhoud van de zip: geen ontbrekende, extra of aangepaste bestanden en
+  hetzelfde aantal items. Een willekeurige zip wordt geweigerd. Dit beschermt tegen verkeerde, beschadigde
+  of half aangepaste zips. Het is geen handtekening: wie al beheerder is en zelf een zip met bijpassende
+  lijst maakt, kan die nog steeds terugzetten.
+- Back-ups die je met een oudere versie hebt gemaakt hebben die lijst niet en kunnen hier niet worden
+  hersteld. Maak na de update een nieuwe back-up.
+- Verder wordt gecontroleerd: controlegetallen, geen vreemde bestanden of scripts, genoeg schijfruimte.
+  Pas daarna wordt iets vervangen. Gaat er iets mis, dan is er niets gewijzigd.
+- Voor het herstel wordt een kopie van de huidige gegevens bewaard in de map herstel. Met "Ongedaan maken"
+  in hetzelfde scherm zet je die terug. Bestanden die al op de server staan, worden niet verwijderd.
+- Je herstelt de gegevens zoals ze waren: dat geldt ook voor de tweestapsverificatie en de API-sleutels.
+  Je wachtwoord (config.php) en ANGSTDROP_SLEUTEL zitten niet in de back-up. Versleutelde bestanden blijven
+  versleuteld; je hebt dezelfde ANGSTDROP_SLEUTEL nodig om ze te lezen.
+- Het herstellen is getest met zips van AngstDrop zelf. Een back-up van meer dan 4 GB per bestand of een
+  zip die niet door AngstDrop is gemaakt, wordt niet ondersteund.
+
+NIEUW: VOORBEELD AANPASSEN
+- Apps zoals Discord en WhatsApp laten een kaartje zien als je een link plakt. Dat bestond al; nu kun je
+  het per album, map, bestand of code aanpassen: Mijn archief > Beheren > "Eigen beschrijving in het
+  voorbeeld" en bij een album ook de omslagfoto. Je ziet er direct een voorbeeldkaart bij.
+- Beveiligde links (wachtwoord of maximum) en alles in een beveiligd album laten niets van de inhoud zien.
+- Een bot-bezoek telt niet als klik.
+- Tests: angstdrop-tests/bewaartest.py (prullenbak, herstel, voorbeeld)
+- Tests: angstdrop-tests/stap1test.py (wachtwoordlengte, HSTS, verwijderlink)
+
+NIEUW: KLEINE BEVEILIGINGSVERBETERINGEN (audit SEC-011, 014, 015, 017, 020)
+- Linkwachtwoorden zijn minimaal 8 tekens, ook via de API (die geeft anders 400). Bestaande wachtwoorden blijven werken.
+- HSTS: over HTTPS stuurt AngstDrop Strict-Transport-Security (een halfjaar, zonder includeSubDomains of preload).
+  Zet je HSTS al aan in Cloudflare? Dan is dit dubbel maar onschadelijk.
+- Verwijderlinks van ShareX: de pagina geeft geen referrer door, wordt niet bewaard en niet geindexeerd.
+  De sleutel zit nog wel in het adres; in het toegangslog komt hij niet meer terecht (zie hieronder).
+- Het toegangslog van Apache bevat voortaan geen querystring meer (alleen "GET /index.php"), dus geen sleutels of codes.
+  Dit staat in angstdrop-compose.yml; je moet de stack opnieuw uitrollen (Update the stack) om het te laten ingaan.
+- index.php is in de container van root en alleen-lezen voor de webserver. config.php en je data blijven schrijfbaar.
+  Pas je index.php aan? Dat doe je op de host (als root), zoals altijd.
+- Poort 8088: standaard luistert hij nog op je hele netwerk. Draait cloudflared direct op de server (geen container)?
+  Zet bij de stack de variabele ANGSTDROP_LUISTER=127.0.0.1, dan is de onversleutelde poort alleen lokaal bereikbaar.
+  Draait cloudflared in een container? Zet dan beide in hetzelfde Docker-netwerk en laat 'ports' weg.
+
+
+POORT 8088 DICHTZETTEN (cloudflared in een container)
+1. Eenmalig op de server: docker network create angstdrop
+2. Zet de cloudflared-container ook in dat netwerk (in zijn stack: networks: [angstdrop] met onderaan
+   networks: angstdrop: external: true), of in Portainer: Containers > cloudflared > Duplicate/Edit > Network.
+3. Rol angstdrop-compose-zonder-poort.yml uit in plaats van angstdrop-compose.yml.
+4. Cloudflare Zero Trust > Tunnels > je tunnel > Public hostname: service op http://file-sharing:80 zetten
+   (was waarschijnlijk http://<server-ip>:8088).
+5. Test https://img.istkoud.nl, en test dat http://<server-ip>:8088 niet meer opent.
+Doe stap 3 en 4 kort na elkaar; ertussen is de site even onbereikbaar.
+
+NIEUW: GEHEIMEN BESCHERMD (audit SEC-016) EN CSP OP PUBLIEKE PAGINA'S (SEC-011)
+- Back-ups bevatten voortaan niet meer de ShareX-sleutel, de Discord-webhook en het 2FA-geheim. Een back-up opnieuw
+  inladen laat deze drie ongemoeid: 2FA gaat dus nooit uit of over op een ander geheim door een herstel.
+  Let op: in een back-up staan nog wel de wachtwoordhashes van beveiligde links (nodig om ze terug te zetten).
+  Bewaar een back-upzip dus alsof het een wachtwoordbestand is.
+- Met ANGSTDROP_SLEUTEL staan de ShareX-sleutel en de webhook versleuteld in gegevens.php (AES-256-GCM). Bestaande
+  leesbare waarden worden bij de eerstvolgende login versleuteld. De ShareX-bestanden (.sxcu) blijven gewoon werken.
+  Zonder ANGSTDROP_SLEUTEL blijft alles leesbaar zoals voorheen.
+  Verander of verwijder je ANGSTDROP_SLEUTEL later, dan werkt de ShareX-sleutel niet meer (veilig: niemand komt erin) en
+  vervangt de eerstvolgende login hem door een nieuwe; de webhook zet je dan opnieuw in. Je bestanden zijn dan ook
+  onleesbaar (dat was al zo).
+- Albums, mappen, de wachtwoordpagina en foutpagina's hebben nu een Content-Security-Policy (alleen eigen scripts via
+  nonce). De beheerpagina nog niet; die gebruikt veel inline code.
+- Tests: angstdrop-tests/stap2test.py (geheimen) en csptest.py (CSP in een echte browser; nodig: playwright + chromium).
+
+NIEUW: CONTROLE OP AANPASSINGEN BIJ VERSLEUTELDE BESTANDEN (audit SEC-019)
+- Met ANGSTDROP_SLEUTEL worden nieuwe bestanden opgeslagen in blokken van 64 KB, elk met een handtekening (HMAC-SHA256).
+  Wijzigt iemand met schrijftoegang tot de schijf een byte, verwisselt of verwijdert hij blokken, kort hij een bestand
+  in of zet hij er een ander bestand voor in de plaats, dan wordt het bestand niet meer uitgeleverd (foutmelding en een
+  regel in het beveiligingslogboek). Video's spoelen en delen downloaden werken gewoon; per verzoek worden alleen de
+  blokken gecontroleerd die nodig zijn.
+- Oudere versleutelde bestanden hebben deze controle niet. In Instellingen > Versleuteling staat hoeveel het er zijn;
+  "Versleutel bestaande bestanden" werkt ze bij (het oude bestand verdwijnt pas als de nieuwe kopie klopt).
+- Het bestand op schijf is iets groter dan het origineel (16 bytes per 64 KB, ongeveer 0,02 procent).
+- De ontsleuteling zelf blijft AES-256-CTR; de tags voorkomen dat een aanpassing onopgemerkt blijft. Bestandsnamen en
+  -groottes staan nog steeds leesbaar in gegevens.php.
+- Test: angstdrop-tests/integriteitstest.py index.php [oude-index.php]
+
+LET OP: ANGSTDROP IS NU OPGEDEELD IN MEERDERE BESTANDEN
+- Vanaf deze versie bestaat AngstDrop uit index.php (de ingang, met bovenin je instellingen) en de map src/ met 30 onderdelen.
+  Zet dus ALTIJD index.php en de hele map src/ neer; alleen index.php vervangen werkt niet meer en geeft een melding
+  met de naam van het ontbrekende onderdeel.
+- Op de server: kopieer index.php en src/ naar /root/Docker/file-sharing/ (naast je bestaande config.php, gegevens.php en
+  de mappen bestanden/ en herstel/, die blijven ongemoeid). Je data en instellingen veranderen niet.
+- Je eigen BASIS_URL en WACHTWOORD_HIER staan nog bovenin index.php. Heb je die aangepast, neem ze dan over in de nieuwe index.php.
+- De onderdelen in src/ doen niets als iemand ze rechtstreeks opvraagt (ze stoppen meteen); src/.htaccess weigert dat ook nog
+  eens, als jouw Apache .htaccess-bestanden gebruikt.
+- Indeling van src/: instellingen, icoon, basis (gegevensbestand), stijl, hulp, versleuteling, foto (EXIF), opslag (uploads en
+  prullenbak), herstel (back-up), bestand, limieten, albums, code, bezoeker, zip, albumpagina, inzendpagina, app, muziek,
+  embed, sessie, logboek, inloggen, opruimen, api, beveiligde-links, start, aanvraag (verzoeken van bezoekers),
+  beheer-acties (formulieren) en beheer-pagina (de pagina zelf met knoppen en scripts).
+- Test: angstdrop-tests/splitstest.py. De andere tests nemen src/ automatisch mee als die naast index.php staat.
+
+NIEUW: WEEKCIJFERS VOOR DE BOT (WRAPPED)
+- Elk nieuw item krijgt een aanmaaktijd, en er is een nieuw bot-eindpunt ?_api=wrapped (recht: lezen) met de cijfers van
+  de laatste dagen: uploads per soort, grootte, kliks en je populairste nieuwe item. De bot (map bot/) maakt er
+  een kaart van, samen met je muziek van Last.fm.
+- Bijwerken: zet index.php EN de hele map src/ opnieuw neer (er is een nieuw bestand src/statistieken.php bij gekomen).
+- Alleen wat vanaf nu wordt aangemaakt telt mee. Oudere items, en items uit een oudere back-up die je terugzet, hebben
+  geen aanmaaktijd en worden niet meegeteld. Terugzetten uit de prullenbak verandert de aanmaaktijd niet.
+- In gegevens.php komt een veld statistieken_sinds te staan (het moment van de eerste schrijfactie na de update).
