@@ -148,7 +148,7 @@ NIEUW: CONTROLE OP AANPASSINGEN BIJ VERSLEUTELDE BESTANDEN (audit SEC-019)
 - Test: angstdrop-tests/integriteitstest.py index.php [oude-index.php]
 
 LET OP: ANGSTDROP IS NU OPGEDEELD IN MEERDERE BESTANDEN
-- Vanaf deze versie bestaat AngstDrop uit index.php (de ingang, met bovenin je instellingen) en de map src/ met 30 onderdelen.
+- Vanaf deze versie bestaat AngstDrop uit index.php (de ingang, met bovenin je instellingen) en de map src/ met 31 onderdelen.
   Zet dus ALTIJD index.php en de hele map src/ neer; alleen index.php vervangen werkt niet meer en geeft een melding
   met de naam van het ontbrekende onderdeel.
 - Op de server: kopieer index.php en src/ naar /root/Docker/file-sharing/ (naast je bestaande config.php, gegevens.php en
@@ -158,7 +158,7 @@ LET OP: ANGSTDROP IS NU OPGEDEELD IN MEERDERE BESTANDEN
   eens, als jouw Apache .htaccess-bestanden gebruikt.
 - Indeling van src/: instellingen, icoon, basis (gegevensbestand), stijl, hulp, versleuteling, foto (EXIF), opslag (uploads en
   prullenbak), herstel (back-up), bestand, limieten, albums, code, bezoeker, zip, albumpagina, inzendpagina, app, muziek,
-  embed, sessie, logboek, inloggen, opruimen, api, beveiligde-links, start, aanvraag (verzoeken van bezoekers),
+  embed, sessie, logboek, inloggen, opruimen, api, statistieken, beveiligde-links, start, aanvraag (verzoeken van bezoekers),
   beheer-acties (formulieren) en beheer-pagina (de pagina zelf met knoppen en scripts).
 - Test: angstdrop-tests/splitstest.py. De andere tests nemen src/ automatisch mee als die naast index.php staat.
 

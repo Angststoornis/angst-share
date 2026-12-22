@@ -36,7 +36,7 @@ INSTALLEREN
      Linux of Mac:   sh start.sh
      Windows:        dubbelklik op start.bat
    De eerste keer maakt het script een eigen Python-omgeving (.venv) en installeert het de
-   pakketten uit requirements.txt. Python 3.10 of nieuwer is nodig.
+   pakketten uit requirements.txt. Python 3.11 of nieuwer is nodig.
    Liever zelf doen?  pip install -r requirements.txt  en dan  python3 angstdrop_bot.py
 6. Typ /status in Discord. Daar zie je of de verbinding en de rechten kloppen.
    Nieuwe commando's kunnen een paar minuten duren voor ze verschijnen.
